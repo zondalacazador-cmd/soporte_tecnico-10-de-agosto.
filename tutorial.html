@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial - Soporte y Reporte</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eeeaff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 850px;
+    background: white;
+    padding: 35px 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px #b9a9ed;
+    border: 2px solid #8060d8;
+    position: relative;
+    overflow: hidden;
+}
+
+.contenedor::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    left: -60px;
+    width: 180px;
+    height: 180px;
+    background: #a78bfa;
+    border-radius: 50%;
+    opacity: 0.35;
+}
+
+.contenedor::after {
+    content: "";
+    position: absolute;
+    bottom: -90px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: #60a5fa;
+    border-radius: 50%;
+    opacity: 0.3;
+}
+
+.contenido {
+    position: relative;
+    z-index: 1;
+}
+
+.icono {
+    font-size: 55px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    color: #172554;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #7138d8;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.descripcion {
+    color: #555;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.video-contenedor {
+    width: 100%;
+    background: #17132a;
+    border: 3px solid #8060d8;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0 auto 18px;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #17132a;
+}
+
+.aviso {
+    background: #f1edff;
+    border: 1px solid #c8b8ff;
+    color: #5131a0;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.progreso-texto {
+    color: #5131a0;
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.barra {
+    width: 100%;
+    height: 10px;
+    background: #e4ddf8;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 22px;
+}
+
+.progreso {
+    width: 0%;
+    height: 100%;
+    background: #6334d8;
+    transition: width 0.2s;
+}
+
+.botones {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 13px 25px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.continuar {
+    background: #6334d8;
+    color: white;
+    border: 2px solid #6334d8;
+}
+
+.continuar:disabled {
+    background: #aaa0c4;
+    border-color: #aaa0c4;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.volver {
+    background: white;
+    color: #30205e;
+    border: 2px solid #6334d8;
+}
+
+button:not(:disabled):hover {
+    transform: scale(1.04);
+    opacity: 0.88;
+}
+
+@media(max-width: 500px) {
+    .contenedor {
+        padding: 28px 15px;
+    }
+    h1 {
+        font-size: 26px;
+    }
+    h2 {
+        font-size: 19px;
+    }
+    button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+    <div class="contenido">
+
+        <div class="icono">🎥💻</div>
+
+        <h1>Soporte y Reporte</h1>
+        <h2>Video tutorial: ¿Cómo utilizar la página?</h2>
+
+        <p class="descripcion">
+            Antes de ingresar al sistema, mira este video para aprender
+            a utilizar sus opciones de manera fácil y correcta.
+        </p>
+
+        <div class="video-contenedor">
+            <!-- Cuando tengas el video, guárdalo en esta misma carpeta
+                 con el nombre tutorial.mp4. -->
+            <video id="videoTutorial" controls preload="metadata">
+                <source src="tutorial.mp4" type="video/mp4">
+                Tu navegador no puede reproducir este video.
+            </video>
+        </div>
+
+        <div class="aviso" id="aviso">
+        
+        </div>
+
+        <p class="progreso-texto" id="progresoTexto">
+            Progreso del tutorial: 0%
+        </p>
+
+        <div class="barra">
+            <div class="progreso" id="barraProgreso"></div>
+        </div>
+
+        <div class="botones">
+            <button class="volver" onclick="volver()">
+                ← Volver
+            </button>
+
+            <button class="continuar" id="botonMenu" disabled onclick="irAlMenu()">
+                Ir al menú principal →
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const video = document.getElementById("videoTutorial");
+const botonMenu = document.getElementById("botonMenu");
+const aviso = document.getElementById("aviso");
+const barraProgreso = document.getElementById("barraProgreso");
+const progresoTexto = document.getElementById("progresoTexto");
+
+let videoTerminado = false;
+
+video.addEventListener("loadedmetadata", function() {
+    aviso.textContent = "▶ Reproduce el video y míralo hasta el final para continuar.";
+});
+
+video.addEventListener("timeupdate", function() {
+    if (!video.duration || !isFinite(video.duration)) return;
+
+    const porcentaje = Math.min(
+        100,
+        Math.floor((video.currentTime / video.duration) * 100)
+    );
+
+    barraProgreso.style.width = porcentaje + "%";
+    progresoTexto.textContent = "Progreso del tutorial: " + porcentaje + "%";
+});
+
+video.addEventListener("ended", function() {
+    videoTerminado = true;
+    barraProgreso.style.width = "100%";
+    progresoTexto.textContent = "Progreso del tutorial: 100%";
+    botonMenu.disabled = false;
+    aviso.textContent = "✓ ¡Excelente! Has terminado el tutorial. Ya puedes ingresar al menú principal.";
+});
+
+video.addEventListener("error", function() {
+    aviso.textContent = "📌 El video todavía no está disponible.";
+});
+
+function irAlMenu() {
+    if (videoTerminado) {
+        window.location.href = "menu.html";
+    }
+}
+
+function volver() {
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

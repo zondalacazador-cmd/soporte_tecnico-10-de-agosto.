@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soporte y Reporte - 10 de Agosto</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0edff;
+    color: #29165f;
+}
+
+header {
+    background: #d8ceff;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 3px solid #5131a0;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+.contenedor {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    border: 2px solid #6342ad;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #5131a0;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #382071;
+}
+
+.btn-admin {
+    background: #222;
+}
+
+.btn-eliminar {
+    background: #c62828;
+    white-space: nowrap;
+}
+
+.btn-eliminar:hover {
+    background: #8e1717;
+}
+
+.btn-cerrar {
+    background: #555;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #9c8acb;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+label {
+    font-weight: bold;
+}
+
+.pantalla {
+    display: none;
+}
+
+#menu {
+    display: block;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.menu-grid button {
+    width: 100%;
+    min-height: 65px;
+    font-size: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    min-width: 600px;
+}
+
+th, td {
+    border: 1px solid #b7a8df;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #d8ceff;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+.estado {
+    font-weight: bold;
+}
+
+.pendiente {
+    color: #c07800;
+}
+
+.reparado {
+    color: #16803c;
+}
+
+#estadoAdmin {
+    display: none;
+    color: #16803c;
+    font-weight: bold;
+    margin: 8px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-contenido {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 400px;
+}
+
+#mensajeSoporte {
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 15px 8px;
+    }
+
+    .contenedor {
+        margin: 10px auto;
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💻 Soporte y Reporte</h1>
+    <p>Unidad Educativa 10 de Agosto</p>
+    <p>🏠 Sistema Informático</p>
+
+    <button class="btn-admin" id="botonAdmin"
+        onclick="abrirAccesoAdmin()">🔐 Administrador</button>
+
+    <span id="estadoAdmin">✓ Administrador activo</span>
+
+    <button class="btn-cerrar" id="botonCerrar"
+        style="display:none" onclick="cerrarSesion()">Cerrar sesión</button>
+</header>
+
+<div class="contenedor">
+
+    <!-- MENÚ PRINCIPAL -->
+    <section id="menu" class="pantalla">
+        <div class="card">
+            <h2>Bienvenido al sistema</h2>
+            <p>Selecciona una de las siguientes opciones.</p>
+
+            <div class="menu-grid">
+                <button onclick="abrir('inventario')">
+                    📦 Inventario de Equipos
+                </button>
+
+                <button onclick="abrir('soporte')">
+                    📝 Hacer reporte
+                </button>
+
+                <button onclick="abrir('reportes')">
+                    📋 Ver Reportes
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="inventario" class="pantalla">
+        <div class="card">
+            <h2>📦 Inventario de Equipos</h2>
+
+            <form id="formEquipo">
+                <label>Nombre del equipo:</label>
+                <input id="nombre" required>
+
+                <label>Marca:</label>
+                <input id="marca" required>
+
+                <label>Código:</label>
+                <input id="codigo" required>
+
+                <label>Tipo:</label>
+                <select id="tipo" required>
+                    <option value="">Seleccionar</option>
+                    <option>Computadora</option>
+                    <option>Impresora</option>
+                    <option>Monitor</option>
+                    <option>Otro</option>
+                </select>
+
+                <label>Estado:</label>
+                <select id="estado" required>
+                    <option value="">Seleccionar</option>
+                    <option>Bueno</option>
+                    <option>Regular</option>
+                    <option>Mal estado</option>
+                </select>
+
+                <label>Descripción:</label>
+                <textarea id="descripcion"></textarea>
+
+                <button type="submit">Guardar equipo</button>
+            </form>
+
+            <h3>Equipos registrados</h3>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Marca</th>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Descripción</th>
+                            <th id="encabezadoAccionesEquipos" style="display:none">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEquipos"></tbody>
+                </table>
+            </div>
+
+            <button onclick="volver()">⬅ Volver al menú</button>
+        </div>
+    </section>
+
+    <!-- HACER REPORTE -->
+    <section id="soporte" class="pantalla">
+        <div class="card">
+            <h2>📝 Registrar reporte</h2>
+
+            <form id="formSoporte">
+                <label>Nombre del solicitante:</label>
+                <input id="solicitante" required>
+
+                <label>Equipo afectado:</label>
+                <input id="equipoAfectado" required>
+
+                <label>Problema:</label>
+                <select id="problema" required>
+                    <option value="">Seleccionar</option>
+                    <option>No enciende</option>
+                    <option>Problema de internet</option>
+                    <option>Problema de software</option>
+                    <option>Problema de hardware</option>
+                    <option>Otro</option>
+                </select>
+
+                <label>Descripción de la falla:</label>
+                <textarea id="falla" required></textarea>
+
+                <button type="submit">Enviar reporte</button>
+            </form>
+
+            <p id="mensajeSoporte"></p>
+
+            <button onclick="volver()">⬅ Volver al menú</button>
+        </div>
+    </section>
+
+    <!-- VER REPORTES -->
+    <section id="reportes" class="pantalla">
+        <div class="card">
+            <h2>📋 Reportes registrados</h2>
+
+            <p id="avisoAdmin">
+                Consulta los reportes registrados.
+            </p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Solicitante</th>
+                            <th>Equipo</th>
+                            <th>Problema</th>
+                            <th>Estado</th>
+                            <th id="encabezadoAcciones" style="display:none">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaReportes"></tbody>
+                </table>
+            </div>
+
+            <button onclick="volver()">⬅ Volver al menú</button>
+        </div>
+    </section>
+
+</div>
+
+<!-- VENTANA DE ACCESO ADMINISTRADOR -->
+<div class="modal" id="modalAdmin">
+    <div class="modal-contenido">
+        <h2>🔐 Acceso de administrador</h2>
+        <p>Ingresa la contraseña para acceder.</p>
+
+        <form id="formLogin">
+            <label>Contraseña:</label>
+            <input type="password" id="claveAdmin"
+                placeholder="Escribe la contraseña" required>
+
+            <button type="submit">Ingresar</button>
+            <button type="button" onclick="cerrarModal()">Cancelar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+
+// CONTRASEÑA DEL ADMINISTRADOR
+const CLAVE_ADMIN = "(10/de/agosto/2027)";
+
+let esAdministrador = false;
+
+// RECUPERAR INFORMACIÓN
+function recuperarDatos(clave) {
+    try {
+        return JSON.parse(localStorage.getItem(clave)) || [];
+    } catch {
+        return [];
+    }
+}
+
+// GUARDAR INFORMACIÓN
+function guardarDatos(clave, datos) {
+    try {
+        localStorage.setItem(clave, JSON.stringify(datos));
+        return true;
+    } catch {
+        alert("No se pudieron guardar los datos.");
+        return false;
+    }
+}
+
+let equipos = recuperarDatos("equipos");
+let solicitudes = recuperarDatos("solicitudes");
+
+// ASIGNAR IDENTIFICADORES A REPORTES ANTIGUOS
+solicitudes.forEach((s, i) => {
+    if (!s.id) {
+        s.id = "reporte-" + Date.now() + "-" + i;
+    }
+
+    if (!s.estado) {
+        s.estado = "Pendiente";
+    }
+});
+
+guardarDatos("solicitudes", solicitudes);
+
+// EVITAR QUE SE MUESTRE CÓDIGO HTML INTRODUCIDO EN LOS CAMPOS
+function escapar(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, letra => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[letra]);
+}
+
+// NAVEGACIÓN
+function abrir(id) {
+    document.querySelectorAll(".pantalla").forEach(p => {
+        p.style.display = "none";
+    });
+
+    document.getElementById(id).style.display = "block";
+
+    if (id === "reportes") {
+        mostrarReportes();
+    }
+
+    if (id === "inventario") {
+        mostrarEquipos();
+    }
+}
+
+function volver() {
+    abrir("menu");
+}
+
+// ACCESO ADMINISTRADOR
+function abrirAccesoAdmin() {
+    document.getElementById("modalAdmin").style.display = "flex";
+    document.getElementById("claveAdmin").value = "";
+    document.getElementById("claveAdmin").focus();
+}
+
+function cerrarModal() {
+    document.getElementById("modalAdmin").style.display = "none";
+}
+
+// COMPROBAR CONTRASEÑA
+document.getElementById("formLogin").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const clave = document.getElementById("claveAdmin").value;
+
+    if (clave === CLAVE_ADMIN) {
+        esAdministrador = true;
+
+        cerrarModal();
+
+        document.getElementById("botonAdmin").style.display = "none";
+        document.getElementById("estadoAdmin").style.display = "inline-block";
+        document.getElementById("botonCerrar").style.display = "inline-block";
+
+        alert("¡Ahora eres administrador!");
+
+        abrir("reportes");
+
+    } else {
+        alert("Contraseña incorrecta. Inténtalo nuevamente.");
+        document.getElementById("claveAdmin").value = "";
+        document.getElementById("claveAdmin").focus();
+    }
+});
+
+// CERRAR SESIÓN DE ADMINISTRADOR
+function cerrarSesion() {
+    esAdministrador = false;
+
+    document.getElementById("botonAdmin").style.display = "inline-block";
+    document.getElementById("estadoAdmin").style.display = "none";
+    document.getElementById("botonCerrar").style.display = "none";
+
+    alert("Sesión de administrador cerrada.");
+
+    mostrarReportes();
+    mostrarEquipos();
+    volver();
+}
+
+// GUARDAR EQUIPOS
+document.getElementById("formEquipo").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const equipo = {
+        nombre: document.getElementById("nombre").value,
+        marca: document.getElementById("marca").value,
+        codigo: document.getElementById("codigo").value,
+        tipo: document.getElementById("tipo").value,
+        estado: document.getElementById("estado").value,
+        descripcion: document.getElementById("descripcion").value
+    };
+
+    equipos.push(equipo);
+
+    if (guardarDatos("equipos", equipos)) {
+        this.reset();
+        mostrarEquipos();
+        alert("Equipo registrado correctamente.");
+    } else {
+        equipos.pop();
+    }
+});
+
+// MOSTRAR EQUIPOS
+function mostrarEquipos() {
+    equipos = recuperarDatos("equipos");
+
+    const encabezado = document.getElementById("encabezadoAccionesEquipos");
+
+    encabezado.style.display = esAdministrador ? "table-cell" : "none";
+
+    document.getElementById("tablaEquipos").innerHTML =
+        equipos.map((e, i) => `
+            <tr>
+                <td>${escapar(e.nombre)}</td>
+                <td>${escapar(e.marca)}</td>
+                <td>${escapar(e.codigo)}</td>
+                <td>${escapar(e.tipo)}</td>
+                <td>${escapar(e.estado)}</td>
+                <td>${escapar(e.descripcion)}</td>
+
+                ${esAdministrador ? `
+                    <td>
+                        <button class="btn-eliminar"
+                            onclick="eliminarEquipo(${i})">
+                            🗑️ Eliminar
+                        </button>
+                    </td>
+                ` : ""}
+            </tr>
+        `).join("");
+}
+
+// ELIMINAR EQUIPO COMO ADMINISTRADOR
+function eliminarEquipo(indice) {
+
+    if (!esAdministrador) {
+        alert("No tienes permisos para eliminar equipos.");
+        return;
+    }
+
+    equipos = recuperarDatos("equipos");
+
+    if (indice < 0 || indice >= equipos.length) {
+        alert("No se encontró el equipo.");
+        return;
+    }
+
+    if (confirm("¿Estás seguro de que deseas eliminar este equipo?")) {
+
+        const copiaAnterior = [...equipos];
+
+        equipos.splice(indice, 1);
+
+        if (guardarDatos("equipos", equipos)) {
+            mostrarEquipos();
+            alert("Equipo eliminado correctamente.");
+        } else {
+            equipos = copiaAnterior;
+            mostrarEquipos();
+        }
+    }
+}
+
+// REGISTRAR REPORTE
+document.getElementById("formSoporte").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const reporte = {
+        id: "reporte-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+        solicitante: document.getElementById("solicitante").value,
+        equipo: document.getElementById("equipoAfectado").value,
+        problema: document.getElementById("problema").value,
+        falla: document.getElementById("falla").value,
+        estado: "Pendiente"
+    };
+
+    solicitudes = recuperarDatos("solicitudes");
+    solicitudes.push(reporte);
+
+    if (guardarDatos("solicitudes", solicitudes)) {
+        this.reset();
+
+        document.getElementById("mensajeSoporte").textContent =
+            "¡Reporte enviado correctamente!";
+
+        mostrarReportes();
+    }
+});
+
+// MOSTRAR TODOS LOS REPORTES
+function mostrarReportes() {
+    solicitudes = recuperarDatos("solicitudes");
+
+    let huboCambios = false;
+
+    solicitudes.forEach((s, i) => {
+        if (!s.id) {
+            s.id = "reporte-" + Date.now() + "-" + i;
+            huboCambios = true;
+        }
+
+        if (!s.estado) {
+            s.estado = "Pendiente";
+            huboCambios = true;
+        }
+    });
+
+    if (huboCambios) {
+        guardarDatos("solicitudes", solicitudes);
+    }
+
+    const tabla = document.getElementById("tablaReportes");
+
+    const encabezado = document.getElementById("encabezadoAcciones");
+
+    encabezado.style.display = esAdministrador ? "table-cell" : "none";
+
+    document.getElementById("avisoAdmin").textContent =
+        esAdministrador
+        ? "Modo administrador: puedes eliminar cualquier reporte."
+        : "Consulta los reportes registrados.";
+
+    if (solicitudes.length === 0) {
+        tabla.innerHTML = `
+            <tr>
+                <td colspan="${esAdministrador ? 6 : 5}">
+                    No hay reportes registrados.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tabla.innerHTML = solicitudes.map((s, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${escapar(s.solicitante)}</td>
+            <td>${escapar(s.equipo)}</td>
+            <td>${escapar(s.problema)}</td>
+
+            <td>
+                <span class="estado ${
+                    s.estado === "Reparado" ? "reparado" : "pendiente"
+                }">
+                    ${escapar(s.estado)}
+                </span>
+            </td>
+
+            ${esAdministrador ? `
+                <td>
+                    <button class="btn-eliminar"
+                        onclick="eliminarReporte('${s.id}')">
+                        🗑️ Eliminar
+                    </button>
+                </td>
+            ` : ""}
+        </tr>
+    `).join("");
+}
+
+// ELIMINAR CUALQUIER REPORTE COMO ADMINISTRADOR
+function eliminarReporte(id) {
+    if (!esAdministrador) {
+        alert("No tienes permisos para eliminar reportes.");
+        return;
+    }
+
+    solicitudes = recuperarDatos("solicitudes");
+
+    const indice = solicitudes.findIndex(s => s.id === id);
+
+    if (indice === -1) {
+        alert("No se encontró el reporte.");
+        return;
+    }
+
+    if (confirm("¿Estás seguro de que deseas eliminar este reporte?")) {
+
+        const copiaAnterior = [...solicitudes];
+
+        solicitudes.splice(indice, 1);
+
+        if (guardarDatos("solicitudes", solicitudes)) {
+            mostrarReportes();
+            alert("Reporte eliminado correctamente.");
+        } else {
+            solicitudes = copiaAnterior;
+            mostrarReportes();
+        }
+    }
+}
+
+// MOSTRAR DATOS AL CARGAR LA PÁGINA
+mostrarEquipos();
+mostrarReportes();
+
+</script>
+
+</body>
+</html>
