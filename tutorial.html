@@ -96,16 +96,13 @@ h2 {
     overflow: hidden;
     margin: 0 auto 18px;
     aspect-ratio: 16 / 9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
-video {
+.video-contenedor iframe {
     width: 100%;
     height: 100%;
     display: block;
-    background: #17132a;
+    border: none;
 }
 
 .aviso {
@@ -186,12 +183,15 @@ button:not(:disabled):hover {
     .contenedor {
         padding: 28px 15px;
     }
+
     h1 {
         font-size: 26px;
     }
+
     h2 {
         font-size: 19px;
     }
+
     button {
         width: 100%;
     }
@@ -207,6 +207,7 @@ button:not(:disabled):hover {
         <div class="icono">🎥💻</div>
 
         <h1>Soporte y Reporte</h1>
+
         <h2>Video tutorial: ¿Cómo utilizar la página?</h2>
 
         <p class="descripcion">
@@ -215,16 +216,11 @@ button:not(:disabled):hover {
         </p>
 
         <div class="video-contenedor">
-            <!-- Cuando tengas el video, guárdalo en esta misma carpeta
-                 con el nombre tutorial.mp4. -->
-            <video id="videoTutorial" controls preload="metadata">
-                <source src="tutorial.mp4" type="video/mp4">
-                Tu navegador no puede reproducir este video.
-            </video>
+            <div id="videoTutorial"></div>
         </div>
 
         <div class="aviso" id="aviso">
-        
+            ▶ Reproduce el video y míralo hasta el final para continuar.
         </div>
 
         <p class="progreso-texto" id="progresoTexto">
@@ -236,6 +232,7 @@ button:not(:disabled):hover {
         </div>
 
         <div class="botones">
+
             <button class="volver" onclick="volver()">
                 ← Volver
             </button>
@@ -243,57 +240,134 @@ button:not(:disabled):hover {
             <button class="continuar" id="botonMenu" disabled onclick="irAlMenu()">
                 Ir al menú principal →
             </button>
+
         </div>
 
     </div>
 </div>
 
+<script src="https://www.youtube.com/iframe_api"></script>
+
 <script>
-const video = document.getElementById("videoTutorial");
+
+let reproductor;
+let videoTerminado = false;
+let intervaloProgreso;
+
 const botonMenu = document.getElementById("botonMenu");
 const aviso = document.getElementById("aviso");
 const barraProgreso = document.getElementById("barraProgreso");
 const progresoTexto = document.getElementById("progresoTexto");
 
-let videoTerminado = false;
+function onYouTubeIframeAPIReady() {
 
-video.addEventListener("loadedmetadata", function() {
-    aviso.textContent = "▶ Reproduce el video y míralo hasta el final para continuar.";
-});
+    reproductor = new YT.Player("videoTutorial", {
 
-video.addEventListener("timeupdate", function() {
-    if (!video.duration || !isFinite(video.duration)) return;
+        videoId: "RSzFju8Ja_o",
+
+        playerVars: {
+            controls: 1,
+            rel: 0,
+            playsinline: 1
+        },
+
+        events: {
+            onReady: videoListo,
+            onStateChange: cambiarEstado,
+            onError: errorVideo
+        }
+
+    });
+
+}
+
+function videoListo() {
+    aviso.textContent =
+        "▶ Reproduce el video hasta el final para habilitar el menú principal.";
+}
+
+function cambiarEstado(event) {
+
+    if (event.data === YT.PlayerState.PLAYING) {
+
+        clearInterval(intervaloProgreso);
+
+        intervaloProgreso = setInterval(actualizarProgreso, 500);
+
+        aviso.textContent = "▶ El tutorial está reproduciéndose.";
+
+    }
+
+    if (event.data === YT.PlayerState.PAUSED) {
+
+        clearInterval(intervaloProgreso);
+
+        aviso.textContent = "⏸ Video pausado. Puedes continuar cuando quieras.";
+
+    }
+
+    if (event.data === YT.PlayerState.ENDED) {
+
+        clearInterval(intervaloProgreso);
+
+        videoTerminado = true;
+
+        barraProgreso.style.width = "100%";
+
+        progresoTexto.textContent =
+            "Progreso del tutorial: 100%";
+
+        botonMenu.disabled = false;
+
+        aviso.textContent =
+            "✓ ¡Excelente! Has terminado el tutorial. Ya puedes ingresar al menú principal.";
+
+    }
+
+}
+
+function actualizarProgreso() {
+
+    if (!reproductor || !reproductor.getDuration) return;
+
+    const duracion = reproductor.getDuration();
+    const tiempo = reproductor.getCurrentTime();
+
+    if (!duracion || duracion <= 0) return;
 
     const porcentaje = Math.min(
         100,
-        Math.floor((video.currentTime / video.duration) * 100)
+        Math.floor((tiempo / duracion) * 100)
     );
 
     barraProgreso.style.width = porcentaje + "%";
-    progresoTexto.textContent = "Progreso del tutorial: " + porcentaje + "%";
-});
 
-video.addEventListener("ended", function() {
-    videoTerminado = true;
-    barraProgreso.style.width = "100%";
-    progresoTexto.textContent = "Progreso del tutorial: 100%";
-    botonMenu.disabled = false;
-    aviso.textContent = "✓ ¡Excelente! Has terminado el tutorial. Ya puedes ingresar al menú principal.";
-});
+    progresoTexto.textContent =
+        "Progreso del tutorial: " + porcentaje + "%";
 
-video.addEventListener("error", function() {
-    aviso.textContent = "📌 El video todavía no está disponible.";
-});
+}
+
+function errorVideo() {
+
+    aviso.textContent =
+        "⚠ No se pudo cargar el video. Comprueba tu conexión o la configuración de reproducción de YouTube.";
+
+}
 
 function irAlMenu() {
+
     if (videoTerminado) {
         window.location.href = "menu.html";
     }
+
 }
 
 function volver() {
+
     window.location.href = "index.html";
+
 }
+
 </script>
 
 </body>
